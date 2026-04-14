@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Velocity Engine — Airblack Internal Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --white:        #FFFFFF;
+  --bg:           #F7F7F5;
+  --surface:      #FFFFFF;
+  --border:       #E8E8E4;
+  --border-dark:  #D0D0CC;
+  --black:        #0A0A0F;
+  --text-1:       #0A0A0F;
+  --text-2:       #5A5A62;
+  --text-3:       #9A9AA2;
+  --text-4:       #C4C4CC;
+  --beauty:       #E8C8D8;
+  --beauty-text:  #8B3A5A;
+  --beauty-bg:    #FDF5F8;
+  --culinary:     #DFC89A;
+  --culinary-text:#6B4A18;
+  --culinary-bg:  #FDF8EE;
+  --hook-t:       #C4A0B8;
+  --hook-i:       #C8A96E;
+  --hook-s:       #8899BB;
+  --hook-e:       #7AAABB;
+  --hook-c:       #0A0A0F;
+  --ff:           'Plus Jakarta Sans', sans-serif;
+  --radius-sm:    6px;
+  --radius-md:    10px;
+  --radius-lg:    14px;
+  --shadow-sm:    0 1px 3px rgba(10,10,15,0.06), 0 1px 2px rgba(10,10,15,0.04);
+  --shadow-md:    0 4px 16px rgba(10,10,15,0.08), 0 1px 4px rgba(10,10,15,0.04);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text-1); font-family: var(--ff); font-size: 14px; line-height: 1.6; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+/* NAV */
+.nav { background: var(--white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 200; height: 60px; display: flex; align-items: center; padding: 0 32px; justify-content: space-between; }
+.nav-left { display: flex; align-items: center; gap: 16px; }
+.nav-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+.nav-logo-text { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--black); }
+.nav-div { width: 1px; height: 18px; background: var(--border); }
+.nav-tool { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.nav-badge { display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 11px; font-weight: 500; color: var(--text-3); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #2DB87A; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* LAYOUT */
+.page { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 60px); }
+
+/* SIDEBAR */
+.sidebar { background: var(--white); border-right: 1px solid var(--border); padding: 28px 24px; display: flex; flex-direction: column; gap: 0; position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; }
+.sidebar-heading { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.field { margin-bottom: 20px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--text-1); margin-bottom: 7px; display: flex; align-items: center; gap: 4px; }
+.required { color: var(--text-3); font-weight: 400; }
+
+/* arrow removed — using native select arrow */
+select { width: 100%; background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A9AA2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text-1); font-family: var(--ff); font-size: 13.5px; font-weight: 400; padding: 9px 34px 9px 12px; outline: none; appearance: none; -webkit-appearance: none; cursor: pointer; transition: border-color .15s; }
+select:focus { border-color: var(--black); }
+select:disabled { background: var(--bg); color: var(--text-3); cursor: not-allowed; }
+select option { background: white; color: var(--text-1); }
+.field-note { font-size: 11px; color: var(--text-3); margin-top: 5px; line-height: 1.4; }
+/* PRICE SLIDER */
+.price-slider-wrap { display: flex; flex-direction: column; gap: 10px; }
+.price-slider-display { display: flex; align-items: baseline; gap: 6px; }
+.price-slider-val { font-size: 22px; font-weight: 700; color: var(--text-1); line-height: 1; }
+.price-slider-label { font-size: 12px; color: var(--text-3); font-weight: 400; }
+input[type=range].price-slider { -webkit-appearance:none; appearance:none; width:100%; height:4px; border-radius:2px; background:var(--border); outline:none; cursor:pointer; }
+input[type=range].price-slider::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(to right,var(--black) var(--pct,0%),var(--border) var(--pct,0%)); }
+input[type=range].price-slider::-moz-range-track { height:4px; border-radius:2px; background:var(--border); }
+input[type=range].price-slider::-moz-range-progress { height:4px; border-radius:2px; background:var(--black); }
+input[type=range].price-slider::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--black); border:2.5px solid var(--white); box-shadow:0 0 0 1.5px var(--black); margin-top:-7px; cursor:pointer; transition:box-shadow .15s; }
+input[type=range].price-slider::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:var(--black); border:2.5px solid var(--white); box-shadow:0 0 0 1.5px var(--black); cursor:pointer; }
+input[type=range].price-slider:focus::-webkit-slider-thumb { box-shadow:0 0 0 4px rgba(10,10,15,0.12); }
+.price-ticks { display:flex; justify-content:space-between; margin-top:4px; }
+.price-tick { font-size:10px; color:var(--text-4); font-weight:500; }
+/* VARIANT PILLS - keep for count selector */
+.price-grid { display: grid; gap: 8px; }
+.price-pill { padding: 8px 6px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--white); font-family: var(--ff); font-size: 13px; font-weight: 500; color: var(--text-2); text-align: center; cursor: pointer; transition: all .15s; user-select: none; }
+.price-pill:hover { border-color: var(--black); color: var(--black); }
+.price-pill.active { border-color: var(--black); background: var(--black); color: var(--white); }
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+.btn-primary { width: 100%; padding: 13px 20px; background: var(--black); border: 1.5px solid var(--black); border-radius: var(--radius-sm); color: var(--white); font-family: var(--ff); font-size: 14px; font-weight: 600; cursor: pointer; transition: all .18s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; }
+.btn-primary:hover:not(:disabled) { background: #1C1C28; border-color: #1C1C28; }
+.btn-primary:active:not(:disabled) { transform: scale(.99); }
+.btn-primary:disabled { background: var(--bg); border-color: var(--border); color: var(--text-4); cursor: not-allowed; }
+.btn-primary.loading { background: var(--bg); border-color: var(--border); color: var(--text-2); }
+
+/* OUTPUT */
+.output { padding: 28px 32px; min-height: calc(100vh - 60px); }
+.idle { height: 100%; min-height: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.idle-icon { width: 52px; height: 52px; border: 1.5px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-4); font-size: 20px; margin-bottom: 4px; }
+.idle-title { font-size: 18px; font-weight: 600; color: var(--text-1); }
+.idle-sub { font-size: 13px; color: var(--text-3); max-width: 360px; line-height: 1.6; }
+.skeleton-wrap { display: none; flex-direction: column; gap: 14px; }
+.skel { background: linear-gradient(90deg, var(--border) 25%, #EFEFED 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-md); }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.results-header { display: none; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.results-meta { display: flex; flex-direction: column; gap: 4px; }
+.results-title { font-size: 20px; font-weight: 700; color: var(--text-1); }
+.results-sub { font-size: 12px; color: var(--text-3); }
+.results-count { font-size: 40px; font-weight: 700; color: var(--text-1); line-height: 1; }
+.results-count span { font-size: 13px; font-weight: 400; color: var(--text-3); margin-left: 2px; }
+.filter-row { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.filter-tab { padding: 6px 14px; border: 1.5px solid var(--border); border-radius: 20px; background: var(--white); font-family: var(--ff); font-size: 12px; font-weight: 500; color: var(--text-2); cursor: pointer; transition: all .15s; white-space: nowrap; }
+.filter-tab:hover { border-color: var(--black); color: var(--black); }
+.filter-tab.active { background: var(--black); border-color: var(--black); color: var(--white); }
+.card-grid { display: none; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* VARIANT CARD */
+.vcard { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; position: relative; overflow: hidden; transition: border-color .18s, box-shadow .18s, transform .18s; opacity: 0; transform: translateY(12px); animation: cardUp .38s cubic-bezier(.16,1,.3,1) forwards; }
+.vcard:hover { border-color: var(--border-dark); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+@keyframes cardUp { to { opacity:1; transform:translateY(0); } }
+.vcard::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.vcard[data-hook="Transformation"]::before   { background: var(--hook-t); }
+.vcard[data-hook="Income Proof"]::before     { background: var(--hook-i); }
+.vcard[data-hook="Skill Gap Fear"]::before   { background: var(--hook-s); }
+.vcard[data-hook="Expert Authority"]::before { background: var(--hook-e); }
+.vcard[data-hook="Community Pull"]::before   { background: var(--hook-c); }
+.vcard-num { font-size: 11px; font-weight: 500; color: var(--text-4); margin-bottom: 10px; letter-spacing: .04em; }
+.hook-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 20px; border: 1px solid; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 14px; }
+.hook-pill[data-hook="Transformation"]   { color: var(--beauty-text);   border-color: var(--beauty);   background: var(--beauty-bg);  }
+.hook-pill[data-hook="Income Proof"]     { color: var(--culinary-text);  border-color: var(--culinary); background: var(--culinary-bg); }
+.hook-pill[data-hook="Skill Gap Fear"]   { color: #3A4A80; border-color: #B8C4E8; background: #F0F2FA; }
+.hook-pill[data-hook="Expert Authority"] { color: #1A5A6A; border-color: #A8CED8; background: #EEF6F8; }
+.hook-pill[data-hook="Community Pull"]   { color: var(--black); border-color: var(--border-dark); background: var(--bg); }
+.pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.vcard-headline { font-size: 14px; font-weight: 600; color: var(--text-1); line-height: 1.5; margin-bottom: 10px; font-style: italic; }
+.vcard-headline::before { content: '\201C'; }
+.vcard-headline::after  { content: '\201D'; }
+.vcard-copy { font-size: 12.5px; color: var(--text-2); line-height: 1.65; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.vcard-meta { display: flex; flex-direction: column; gap: 7px; }
+.meta-row { display: flex; gap: 10px; align-items: flex-start; }
+.meta-k { font-size: 10px; font-weight: 600; color: var(--text-4); text-transform: uppercase; letter-spacing: .06em; min-width: 66px; padding-top: 1px; flex-shrink: 0; }
+.meta-v { font-size: 11.5px; color: var(--text-2); line-height: 1.4; }
+.copy-btn { position: absolute; top: 14px; right: 14px; padding: 4px 10px; border: 1.5px solid var(--border); border-radius: 4px; background: var(--white); font-family: var(--ff); font-size: 10px; font-weight: 600; color: var(--text-3); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, border-color .15s; letter-spacing: .04em; text-transform: uppercase; }
+.vcard:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { color: var(--black); border-color: var(--black); }
+.copy-btn.done { color: #2DB87A; border-color: #2DB87A; }
+
+/* BOTTOM BAR */
+.bottom-bar { background: var(--white); border-top: 1px solid var(--border); padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-3); }
+.bottom-bar strong { color: var(--text-1); font-weight: 600; }
+
+/* SPINNER */
+.spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--text-2); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 860px) {
+  .page { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .card-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-left">
+    <a class="nav-logo" href="#">
+      <svg width="26" height="26" viewBox="0 0 38 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M6.216 5.416C9.616 2.307 14.141 0.409 19.111 0.409C29.666 0.409 38.222 8.965 38.222 19.52V37.769C38.222 38.533 37.298 38.916 36.758 38.376L32.005 33.623C28.606 36.732 24.081 38.63 19.111 38.63C8.556 38.63 0 30.074 0 19.52V1.268C0 0.503 0.924 0.121 1.464 0.661L6.216 5.416ZM10.92 19.52C10.92 24.043 14.587 27.71 19.111 27.71C23.634 27.71 27.301 24.043 27.301 19.52C27.301 14.996 23.634 11.329 19.111 11.329C14.587 11.329 10.92 14.996 10.92 19.52Z" fill="#0A0A0F"/>
+      </svg>
+      <span class="nav-logo-text">airblack</span>
+    </a>
+    <div class="nav-div"></div>
+    <span class="nav-tool">Creative Velocity Engine</span>
+  </div>
+  <div class="nav-badge">
+    <span class="live-dot"></span>
+    Internal Tool · Srikar Pandrangi
+  </div>
+</nav>
+
+<div class="page">
+  <aside class="sidebar">
+    <div class="sidebar-heading">Brief Inputs</div>
+
+    <div class="field">
+      <div class="field-label">Category <span class="required">*</span></div>
+      <select id="category">
+        <option value="">Select a category</option>
+        <option value="beauty">Beauty Club</option>
+        <option value="culinary">Culinary Club</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Course Outcome <span class="required">*</span></div>
+      <select id="outcome">
+        <option value="">Select category first</option>
+      </select>
+      <div class="field-note">What the learner will achieve or earn</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">ICP Stage <span class="required">*</span></div>
+      <select id="stage">
+        <option value="">Select stage</option>
+        <option value="dreamer">Dreamer — I wish I could</option>
+        <option value="doubter">Doubter — But can I actually?</option>
+        <option value="believer">Believer — Others like me did it</option>
+      </select>
+      <div class="field-note">Where in the aspiration arc is your audience?</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Price Point <span class="required">*</span></div>
+      <div class="price-slider-wrap">
+        <div class="price-slider-display">
+          <span class="price-slider-val" id="priceDisplay">₹5,999</span>
+          <span class="price-slider-label">per course</span>
+        </div>
+        <input type="range" class="price-slider" id="priceSlider" min="999" max="19999" step="500" value="5999">
+        <div class="price-ticks">
+          <span class="price-tick">₹999</span>
+          <span class="price-tick">₹10,499</span>
+          <span class="price-tick">₹19,999</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <div class="field-label">Number of Variants</div>
+      <div class="price-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="price-pill variant-count" data-count="5">5</div>
+        <div class="price-pill variant-count active" data-count="10">10</div>
+        <div class="price-pill variant-count" data-count="15">15</div>
+        <div class="price-pill variant-count" data-count="20">20</div>
+      </div>
+      <div class="field-note">How many hook variants to generate per brief</div>
+    </div>
+
+    <button class="btn-primary" id="genBtn" disabled>
+      Generate <span id="btnCount">10</span> Variants
+    </button>
+  </aside>
+
+  <main class="output">
+    <div class="idle" id="idleState">
+      <div class="idle-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <div class="idle-title">Ready to brief</div>
+      <p class="idle-sub">Fill in the inputs on the left — category, course outcome, ICP stage, price point, and number of variants — then generate psychologically-targeted ad hook variants instantly.</p>
+    </div>
+
+    <div class="skeleton-wrap" id="loadingState">
+      <div class="skel" style="height:28px;width:45%;border-radius:6px;"></div>
+      <div class="skel" style="height:16px;width:62%;border-radius:6px;margin-bottom:6px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="skel" style="height:230px;border-radius:14px;"></div>
+        <div class="skel" style="height:230px;border-radius:14px;"></div>
+        <div class="skel" style="height:230px;border-radius:14px;"></div>
+        <div class="skel" style="height:230px;border-radius:14px;"></div>
+      </div>
+    </div>
+
+    <div class="results-header" id="resultsHeader">
+      <div class="results-meta">
+        <div class="results-title" id="rTitle">10 Hook Variants</div>
+        <div class="results-sub" id="rSub"></div>
+      </div>
+      <div class="results-count" id="rCount">10<span>variants</span></div>
+    </div>
+
+    <div class="filter-row" id="filterRow">
+      <div class="filter-tab active" data-filter="all">All hooks</div>
+      <div class="filter-tab" data-filter="Transformation">Transformation</div>
+      <div class="filter-tab" data-filter="Income Proof">Income Proof</div>
+      <div class="filter-tab" data-filter="Skill Gap Fear">Skill Gap Fear</div>
+      <div class="filter-tab" data-filter="Expert Authority">Expert Authority</div>
+      <div class="filter-tab" data-filter="Community Pull">Community Pull</div>
+    </div>
+
+    <div class="card-grid" id="cardGrid"></div>
+  </main>
+</div>
+
+<footer class="bottom-bar">
+  <div>Built by <strong>Srikar Pandrangi</strong> · Growth Manager Application · Airblack 2025</div>
+  <div>ICP Psychology Framework × Hook Architecture × n8n + OpenAI</div>
+</footer>
+
+<script>
+const OUTCOMES = {
+  beauty:   ["Launch a home-based makeup business","Get certified as a makeup artist","Build a bridal makeup clientele","Start a nail art business from home"],
+  culinary: ["Launch a home baking business","Start taking custom cake orders","Build a home-based catering service","Get certified as a pastry professional"],
+};
+
+const DATA = {
+  "beauty-dreamer": [
+    {hook:"Transformation",   hl:"I was a housewife. Now I earn ₹40K a month — from my bedroom.",              copy:"She had the same doubts you do. Then she picked up a brush and changed everything. Airblack Beauty Club gave her the skills. She built the business.",             trigger:"Identity shift — before/after",            stage:"Dreamer → Believer", audience:"Women 24–38, homemaker interest, Tier 2–3"},
+    {hook:"Skill Gap Fear",   hl:"While you're still thinking, 500 women in your city learned this today.",     copy:"The beauty economy is growing. But the women getting clients are the ones who started early. You don't need perfect conditions — you need a start.",               trigger:"Loss aversion + urgency",                  stage:"Dreamer → Doubter",  audience:"Women 22–40, broad, Tier 1–3"},
+    {hook:"Income Proof",     hl:"₹35,000. Her first month after Airblack. No prior experience.",               copy:"Real student. Real numbers. She had never done makeup professionally before enrolling. This is what 8 weeks of Airblack Beauty Club actually looks like.",          trigger:"Specific credibility + peer proof",        stage:"Dreamer → Believer", audience:"Women 25–40, entrepreneurship interest"},
+    {hook:"Community Pull",   hl:"40,000 women bet on themselves. And won. Your turn.",                          copy:"Across 300+ cities, women just like you turned their passion into a paycheck. The community is already here. Your spot is still open.",                         trigger:"Tribe identity + FOMO",                    stage:"Dreamer → Believer", audience:"Women 26–42, community group interest"},
+    {hook:"Expert Authority", hl:"Taught by the makeup artists behind India's biggest weddings.",                copy:"Airblack's instructors don't just teach — they work. Real industry professionals who bring real-world technique to every live session.",                           trigger:"Credibility transfer",                     stage:"Dreamer → Doubter",  audience:"Women 22–38, bridal/wedding interest"},
+    {hook:"Transformation",   hl:"From zero clients to fully booked — in 90 days.",                             copy:"She wasn't a professional. She didn't have a studio. She had a phone, a kit, and an Airblack certificate. Now she turns away clients.",                           trigger:"Identity shift + timeline proof",           stage:"Dreamer → Believer", audience:"Women 25–40, home-based business interest"},
+    {hook:"Income Proof",     hl:"₹22,000 in orders. Week three after graduating.",                              copy:"Not ₹22,000 in a year — in week three. Airblack students don't just learn makeup. They learn how to price, book, and build a business around it.",              trigger:"Specific income + early timeline",          stage:"Dreamer → Decider",  audience:"Women 22–38, side-income seekers"},
+    {hook:"Skill Gap Fear",   hl:"Every month you wait is a client someone else is booking.",                    copy:"Home-based beauty professionals are fully booked in your city right now. The skill set isn't hard to learn. The window to get in early won't stay open.",         trigger:"Competitive urgency + scarcity",            stage:"Dreamer → Doubter",  audience:"Women 24–40, local city targeting"},
+    {hook:"Community Pull",   hl:"She started with zero. Her batchmates kept her going.",                        copy:"The hardest part isn't learning — it's starting alone. Airblack's live cohort means you never have to. Your batch starts this month.",                           trigger:"Social belonging + fear of isolation",      stage:"Dreamer → Believer", audience:"Women 25–42, social content consumers"},
+    {hook:"Expert Authority", hl:"Not a course. A certification that clients actually ask for.",                 copy:"When a bride hires a makeup artist, she asks for credentials. Airblack's certification is recognised — because our instructors are the real thing.",               trigger:"Professional validation",                  stage:"Dreamer → Decider",  audience:"Women 22–38, career-oriented, urban"},
+  ],
+  "beauty-doubter": [
+    {hook:"Income Proof",     hl:"She asked herself the same question. Then she made ₹28,000 in month one.",     copy:"Can I actually do this? She had the same doubt. Then she enrolled. Then she had clients. Real numbers, real student, no filters.",                                trigger:"Peer proof + specific income",             stage:"Doubter → Decider",  audience:"Women 25–40, skeptical segment"},
+    {hook:"Expert Authority", hl:"You don't need talent. You need a system. Ours works.",                        copy:"Talent is overrated. Technique is teachable. Airblack's curriculum has turned complete beginners into booked professionals in 8 weeks, repeatedly.",               trigger:"Skill demystification + credibility",      stage:"Doubter → Believer", audience:"Women 22–40, low-confidence segment"},
+    {hook:"Transformation",   hl:"She said she had no skills. Her instructor said she was wrong.",               copy:"The gap between where you are and where you want to be isn't talent — it's training. Airblack's instructors have seen this transformation hundreds of times.",     trigger:"Belief reframe + authority reassurance",   stage:"Doubter → Believer", audience:"Women 24–38, imposter syndrome segment"},
+    {hook:"Community Pull",   hl:"Nobody in your batch started knowing everything. That's the point.",           copy:"Every student in an Airblack cohort starts in the same place — curious, a little scared, and ready to learn. You're not behind. You're exactly on time.",          trigger:"Normalisation + belonging",                stage:"Doubter → Believer", audience:"Women 22–38, first-time learners"},
+    {hook:"Skill Gap Fear",   hl:"The longer you wait for confidence, the more clients you hand to someone else.", copy:"Confidence comes after the first booking. Not before. Women who started 6 months ago are now fully booked. You're still waiting for the right time.",          trigger:"Urgency + reframe of waiting",             stage:"Doubter → Decider",  audience:"Women 25–42, indecision segment"},
+    {hook:"Income Proof",     hl:"₹0 to ₹18,000. Her first four clients post-certification.",                   copy:"She charged nothing before Airblack. After certification, she priced with confidence. Four clients. Four bookings. ₹18,000. The course paid for itself twice.",   trigger:"ROI proof + specific numbers",             stage:"Doubter → Decider",  audience:"Women 24–38, ROI-conscious segment"},
+    {hook:"Expert Authority", hl:"8 weeks of live learning with instructors who work in the industry today.",    copy:"No recorded videos. No generic content. Live sessions, real feedback, industry instructors. This is what actual professional training looks like.",                 trigger:"Quality differentiation",                  stage:"Doubter → Believer", audience:"Women 25–40, quality-conscious segment"},
+    {hook:"Transformation",   hl:"She didn't think she was good enough. She now earns ₹35K/month.",             copy:"She thought she wasn't the type. Turns out, there is no type. There's just training, practice, and the first client who says yes. Start there.",                   trigger:"Identity reframe + peer story",             stage:"Doubter → Believer", audience:"Women 22–38, low self-efficacy segment"},
+    {hook:"Community Pull",   hl:"Your batch is forming now. 40 women who had your exact doubt.",                copy:"Every woman in this cohort started where you are. They pushed through the doubt together. Some are already taking orders. Your batch starts this month.",          trigger:"Social proof + time pressure",             stage:"Doubter → Decider",  audience:"Women 25–42, community-motivated"},
+    {hook:"Skill Gap Fear",   hl:"In 8 weeks, your batchmates will be booking clients. Will you be watching?",  copy:"The doubt doesn't go away on its own. But it does go away after your first booking. Enroll. Start. The rest follows.",                                              trigger:"Competitive urgency + action reframe",     stage:"Doubter → Enrollee", audience:"Women 24–40, fence-sitters"},
+  ],
+  "beauty-believer": [
+    {hook:"Community Pull",   hl:"Your spot in the next batch closes in 72 hours.",                              copy:"You already know it's possible. You've seen the stories. The only thing between you and your first client is the decision to start. The batch forms this week.",    trigger:"Scarcity + decision urgency",              stage:"Believer → Enrollee", audience:"Women 25–42, high-intent segment"},
+    {hook:"Income Proof",     hl:"The average Airblack graduate takes her first booking within 30 days.",        copy:"Not 6 months. Not after building a portfolio. Within 30 days. Because Airblack teaches you the business, not just the skill.",                                     trigger:"Fast ROI timeline + differentiator",       stage:"Believer → Enrollee", audience:"Women 26–40, ready-to-act segment"},
+    {hook:"Expert Authority", hl:"This certification opens doors that a YouTube tutorial never will.",           copy:"Clients pay professionals. Airblack's certification signals professionalism before they've even met you. It's not just a credential — it's your price anchor.",      trigger:"Professional differentiation",             stage:"Believer → Decider",  audience:"Women 24–38, professional-aspirant"},
+    {hook:"Transformation",   hl:"You know it's possible. The only question left is when.",                      copy:"You've done the research. You've seen the results. Every week you delay is a week someone else in your city is building the client base you want.",                 trigger:"Decision urgency + self-awareness",        stage:"Believer → Enrollee", audience:"Women 26–42, high research intent"},
+    {hook:"Community Pull",   hl:"40,000 graduates. Your future clients are already in this network.",           copy:"Airblack's alumni network isn't just for learning — it's for referrals, collaborations, and growth. Your business starts before you even graduate.",                trigger:"Network value + community asset",           stage:"Believer → Enrollee", audience:"Women 25–40, network-conscious"},
+    {hook:"Skill Gap Fear",   hl:"Every week of delay is another week your competition gets ahead.",             copy:"The women who enrolled 3 months ago are now the ones your future clients are finding first. The market won't wait. Your batch starts this month.",                  trigger:"Competitive urgency",                      stage:"Believer → Enrollee", audience:"Women 24–40, competitive mindset"},
+    {hook:"Income Proof",     hl:"Her batch was 6 months ago. She now turns away clients.",                      copy:"From enrolled to overbooked in 6 months. This is the Airblack trajectory — learn the skill, get the credential, build the business. The path is proven.",          trigger:"Timeline proof + social validation",       stage:"Believer → Enrollee", audience:"Women 26–42, mid-funnel segment"},
+    {hook:"Expert Authority", hl:"Live sessions. Industry instructors. A cohort that holds you accountable.",    copy:"You won't just watch videos alone. You'll learn live, get real feedback, and graduate with 40 women who started where you are. That's the Airblack difference.",     trigger:"Format differentiation + accountability",  stage:"Believer → Enrollee", audience:"Women 24–38, community learners"},
+    {hook:"Transformation",   hl:"Six months from now, you'll either be booked — or still wondering.",          copy:"The decision is the hardest part. Everything else — the learning, the first client, the income — comes after. Make the decision.",                                   trigger:"Future self projection + decision reframe", stage:"Believer → Enrollee", audience:"Women 26–42, action-ready"},
+    {hook:"Community Pull",   hl:"Your batch starts this month. 40 women. One goal.",                            copy:"The best part of Airblack isn't the curriculum. It's the batch. Women who push each other, share referrals, and celebrate each other's first booking.",            trigger:"Community belonging + FOMO",               stage:"Believer → Enrollee", audience:"Women 24–40, community-driven"},
+  ],
+  "culinary-dreamer": [
+    {hook:"Transformation",   hl:"She baked for her family for free. Now she charges — and has a waitlist.",     copy:"She never planned to start a business. She just loved to bake. Airblack Culinary Club gave her the skills to turn that love into an income she's proud of.",         trigger:"Identity shift + passion to income",       stage:"Dreamer → Believer", audience:"Women 25–42, home baking interest"},
+    {hook:"Income Proof",     hl:"₹18,000 in custom cake orders. Her first month after graduating.",             copy:"Real student. Real orders. She had only ever baked for family before Airblack. Now she has a waiting list. This is what Culinary Club delivers.",                    trigger:"Specific income + beginner proof",         stage:"Dreamer → Believer", audience:"Women 24–40, home baking"},
+    {hook:"Skill Gap Fear",   hl:"In your city, home bakers are fully booked for the next 3 months.",            copy:"The demand for home-baked, personalised cakes is outpacing supply. The window to be an early, established name in your area is right now. Not next year.",            trigger:"Market urgency + local competition",       stage:"Dreamer → Doubter",  audience:"Women 25–42, local city targeting"},
+    {hook:"Community Pull",   hl:"Bakers across 300 cities started their business this year. Your city is next.", copy:"The home baking economy is real and growing. Airblack Culinary graduates are now running businesses across India. Your city has room for you.",                   trigger:"Tribe identity + geographic FOMO",         stage:"Dreamer → Believer", audience:"Women 26–42, Tier 2–3 cities"},
+    {hook:"Expert Authority", hl:"Taught by pastry chefs who've run real home and commercial bakeries.",         copy:"Not just home bakers with tips. Airblack's culinary instructors bring real professional experience — technique, pricing, food safety, and the business of baking.",    trigger:"Credibility transfer + depth signal",      stage:"Dreamer → Believer", audience:"Women 24–40, quality-seeking"},
+    {hook:"Transformation",   hl:"From making cakes for birthdays to running a home bakery with steady orders.", copy:"The gap between baking as a hobby and baking as a business is smaller than you think. It's not talent — it's knowing what to charge and how to deliver consistently.", trigger:"Business education reframe",              stage:"Dreamer → Doubter",  audience:"Women 26–42, aspiring entrepreneurs"},
+    {hook:"Income Proof",     hl:"₹12,000 in her first weekend. Custom orders, home kitchen, no staff.",        copy:"She operates out of her home kitchen. No commercial space. No employees. Just the Airblack curriculum, a pricing strategy, and a phone full of order messages.",       trigger:"Low-barrier proof + aspirational",         stage:"Dreamer → Believer", audience:"Women 25–42, home-based interest"},
+    {hook:"Skill Gap Fear",   hl:"Festive season is coming. Booked bakers don't accept last-minute orders.",    copy:"Diwali. Christmas. Wedding season. The home bakers who have clients for these periods started months ago. The time to build that book is now.",                        trigger:"Seasonal urgency + forward planning",      stage:"Dreamer → Doubter",  audience:"Women 24–42, seasonal awareness"},
+    {hook:"Community Pull",   hl:"Your future regulars are already looking for someone they can trust.",         copy:"Customers of home bakers are loyal. They don't just buy once — they recommend, return, and celebrate with you. You just have to show up first.",                      trigger:"Long-term loyalty + aspiration",           stage:"Dreamer → Believer", audience:"Women 26–42, community-minded"},
+    {hook:"Expert Authority", hl:"Get certified. In a market of home bakers, certification is your edge.",       copy:"When a customer is choosing between two home bakers, they choose the one with credentials. Airblack's culinary certification is your professional differentiator.",    trigger:"Market differentiation + credential",      stage:"Dreamer → Decider",  audience:"Women 24–40, professional-aspirant"},
+  ],
+  "culinary-doubter": [
+    {hook:"Income Proof",     hl:"She doubted herself too. Then she made ₹22,000 in her first month.",           copy:"My baking is good, but is it good enough to sell? She asked the same thing. The answer was yes. Airblack helped her find it.",                                       trigger:"Peer doubt mirror + resolution",           stage:"Doubter → Decider",  audience:"Women 25–40, self-doubting segment"},
+    {hook:"Expert Authority", hl:"Good home bakers become great business bakers with the right training.",       copy:"Your baking is probably better than you think. What Airblack adds is the professional layer — consistency, pricing, hygiene certification, and business skills.",     trigger:"Validation + skill upgrade framing",       stage:"Doubter → Believer", audience:"Women 24–40, existing home bakers"},
+    {hook:"Transformation",   hl:"She didn't think her cakes were good enough to sell. She now has 50 regulars.", copy:"She almost didn't enroll. Now she has a waiting list, a signature product, and a monthly income she never planned for. The doubt was wrong.",                     trigger:"Story resolution + peer proof",            stage:"Doubter → Believer", audience:"Women 26–42, low-confidence segment"},
+    {hook:"Community Pull",   hl:"Your Airblack batchmates will be your first word-of-mouth network.",           copy:"40 students. Each one in a different part of your city. Each one who tries your cakes and tells someone else. Your batch is your first customer base.",              trigger:"Network value + community proof",          stage:"Doubter → Decider",  audience:"Women 25–42, network-motivated"},
+    {hook:"Skill Gap Fear",   hl:"The customers who'll become your regulars are buying from someone else right now.", copy:"They're already looking for a trusted home baker. Every week you delay, they find someone else and become loyal to them instead. You're not too late — yet.", trigger:"Competitive urgency + window framing",    stage:"Doubter → Decider",  audience:"Women 24–40, opportunity-minded"},
+    {hook:"Income Proof",     hl:"The course cost ₹8,999. She recovered it in her first weekend.",               copy:"Two custom cake orders. ₹9,500 in hand. Her Airblack investment was paid back before the month ended. That's the math on turning a skill into a business.",         trigger:"ROI proof + quick payback",                stage:"Doubter → Decider",  audience:"Women 25–40, ROI-conscious segment"},
+    {hook:"Expert Authority", hl:"Live sessions on food safety, packaging, pricing — not just recipes.",         copy:"Airblack doesn't just teach you how to bake better. It teaches you how to run a bakery — the parts most home bakers learn the hard way, after mistakes.",              trigger:"Practical curriculum differentiation",     stage:"Doubter → Believer", audience:"Women 24–42, practical-minded segment"},
+    {hook:"Transformation",   hl:"She went from giving cakes away to charging ₹3,500 per order.",               copy:"When you have a certification and professional training, your pricing changes. You're not selling a hobby — you're selling a professional product.",                    trigger:"Pricing confidence + identity shift",      stage:"Doubter → Believer", audience:"Women 25–40, underpricing segment"},
+    {hook:"Community Pull",   hl:"Nobody in your batch is a professional yet. Everyone will be soon.",           copy:"The cohort model means you grow with 40 others who have the same goal. By graduation you'll have batchmates and referrals before you've even launched publicly.",    trigger:"Cohort belonging + future-state proof",    stage:"Doubter → Believer", audience:"Women 22–40, community-motivated"},
+    {hook:"Skill Gap Fear",   hl:"Your baking is good enough. What's missing is the business around it.",       copy:"The doubt isn't about your skill. It's about not knowing how to turn skill into income. That's exactly what Airblack teaches — and it's easier than you think.",       trigger:"Doubt reframe + problem identification",   stage:"Doubter → Believer", audience:"Women 24–40, knowledge-gap segment"},
+  ],
+  "culinary-believer": [
+    {hook:"Community Pull",   hl:"Your batch starts this month. 40 home bakers. One goal.",                      copy:"You know it's possible. You've seen the stories. The only step left is joining a cohort of 40 women who have the same dream — and will push each other to make it real.", trigger:"Decision trigger + community",          stage:"Believer → Enrollee", audience:"Women 26–42, high-intent bakers"},
+    {hook:"Income Proof",     hl:"The average Airblack Culinary graduate gets her first order within 3 weeks.",  copy:"Not 6 months of building a following. 3 weeks to first order. Because Airblack teaches you to sell before you even finish the course.",                                trigger:"Fast ROI timeline",                        stage:"Believer → Enrollee", audience:"Women 25–40, action-ready"},
+    {hook:"Expert Authority", hl:"Graduated bakers earn 3× more on average than non-certified ones.",            copy:"Certification changes how you price. It changes how clients perceive you. It changes what you can charge. Airblack's culinary certificate is your price anchor.",         trigger:"Earnings differentiation + credential ROI", stage:"Believer → Enrollee", audience:"Women 26–42, income-focused"},
+    {hook:"Transformation",   hl:"Six months ago she was still thinking about it. Now she's fully booked.",      copy:"The gap between thinking and doing is smaller than it feels. The women who enrolled 6 months ago are now the ones your future clients are calling. Your turn.",         trigger:"Future self projection + urgency",         stage:"Believer → Enrollee", audience:"Women 24–42, long-deliberation segment"},
+    {hook:"Skill Gap Fear",   hl:"Festive season is 8 weeks away. Booked bakers stop accepting orders.",         copy:"The window to be ready for Diwali orders closes when other bakers fill their slots. Start now, graduate before the season, and be the baker who's booked.",            trigger:"Seasonal scarcity + timing urgency",       stage:"Believer → Enrollee", audience:"Women 24–40, seasonal-aware"},
+    {hook:"Community Pull",   hl:"Your alumni network will be your first source of referrals.",                   copy:"Airblack's 40,000+ graduate network means your first referrals can come before you even take a public order. The network is your business development head start.",   trigger:"Network asset + early advantage",           stage:"Believer → Enrollee", audience:"Women 26–42, network-motivated"},
+    {hook:"Income Proof",     hl:"She runs her bakery from a 2BHK apartment. ₹40,000/month.",                    copy:"No commercial kitchen. No staff. Just the curriculum, the certification, and the business knowledge Airblack gave her. Your kitchen is enough to start.",              trigger:"Low-barrier proof + aspirational outcome",  stage:"Believer → Enrollee", audience:"Women 25–42, home-kitchen bakers"},
+    {hook:"Expert Authority", hl:"Every session is live. Every instructor is currently working in the field.",   copy:"No passive videos. Live learning means real questions get real answers from professionals who are doing this work today — not years ago.",                               trigger:"Format quality + relevance",               stage:"Believer → Enrollee", audience:"Women 24–40, quality-conscious"},
+    {hook:"Transformation",   hl:"You've done the research. The only thing left is the first step.",              copy:"You know what the outcome looks like. You've seen the students. The curriculum is real, the income is real, and your batch is forming. One decision separates you.",  trigger:"Decision urgency + research validation",    stage:"Believer → Enrollee", audience:"Women 26–42, high-research intent"},
+    {hook:"Community Pull",   hl:"The batch that starts together, books together.",                               copy:"Cohort energy is real. When 40 women are all working toward the same goal, the accountability, encouragement, and referrals are built in. This is the Airblack difference.", trigger:"Cohort accountability + community proof", stage:"Believer → Enrollee", audience:"Women 24–40, group-motivated"},
+  ],
+};
+
+// ── BACKEND CONFIG ─────────────────────────────────────────────
+// Paste your n8n webhook URL here to use the live backend.
+// Leave empty to use the built-in simulated data (demo mode).
+const N8N_WEBHOOK_URL = 'https://pg26-n8n.mesaschool.co.in/webhook/creative-velocity-engine';
+
+let selectedPrice = "5999", runs = 0, selectedCount = 10;
+const catEl = document.getElementById('category');
+const outEl = document.getElementById('outcome');
+const stEl  = document.getElementById('stage');
+const btn   = document.getElementById('genBtn');
+
+catEl.addEventListener('change', () => {
+  const cat = catEl.value;
+  // Clear all existing options
+  while (outEl.options.length > 0) outEl.remove(0);
+  // Add placeholder
+  const placeholder = new Option('Select an outcome', '');
+  outEl.add(placeholder);
+  // Add category-specific options
+  if (cat && OUTCOMES[cat]) {
+    OUTCOMES[cat].forEach(o => outEl.add(new Option(o, o)));
+  }
+  outEl.selectedIndex = 0;
+  check();
+});
+outEl.addEventListener('change', check);
+stEl.addEventListener('change', check);
+const priceSlider = document.getElementById('priceSlider');
+const priceDisplay = document.getElementById('priceDisplay');
+function updateSliderTrack() {
+  const min = +priceSlider.min, max = +priceSlider.max, val = +priceSlider.value;
+  const pct = ((val - min) / (max - min)) * 100;
+  priceSlider.style.setProperty('--pct', pct + '%');
+  priceDisplay.textContent = '₹' + val.toLocaleString('en-IN');
+}
+priceSlider.addEventListener('input', () => {
+  selectedPrice = priceSlider.value;
+  updateSliderTrack();
+  check();
+});
+// init — slider has a default value so treat it as selected from the start
+selectedPrice = priceSlider.value;
+updateSliderTrack();
+document.querySelectorAll('.variant-count').forEach(p => p.addEventListener('click', () => {
+  document.querySelectorAll('.variant-count').forEach(x => x.classList.remove('active'));
+  p.classList.add('active');
+  selectedCount = parseInt(p.dataset.count);
+  document.getElementById('btnCount').textContent = selectedCount;
+}));
+function check() { btn.disabled = !(catEl.value && outEl.value && stEl.value); }
+
+btn.addEventListener('click', async () => {
+  const cL = {beauty:'Beauty Club',culinary:'Culinary Club'}[catEl.value];
+  const sL = {dreamer:'Dreamer',doubter:'Doubter',believer:'Believer'}[stEl.value];
+  const pr = `₹${Number(selectedPrice).toLocaleString('en-IN')}`;
+  setView('loading'); btn.disabled = true; btn.classList.add('loading');
+  btn.innerHTML = '<span class="spinner"></span>Generating…';
+
+  if (N8N_WEBHOOK_URL) {
+    // ── LIVE MODE — call n8n backend ──────────────────────────
+    try {
+      const res = await fetch(N8N_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: catEl.value,
+          outcome:  outEl.value,
+          stage:    stEl.value,
+          price:    selectedPrice,
+          count:    selectedCount,
+        }),
+      });
+      if (!res.ok) throw new Error('Webhook returned ' + res.status);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Unknown error');
+      // Map n8n response schema to render schema
+      const mapped = data.variants.map(v => ({
+        hook:     v.hook_type,
+        hl:       v.headline,
+        copy:     v.body_copy,
+        trigger:  v.psychological_trigger,
+        stage:    v.aspiration_arc_stage,
+        audience: v.recommended_audience,
+        visual:   v.visual_direction,
+      }));
+      render(mapped, cL, outEl.value, sL, pr, data.count);
+    } catch (err) {
+      alert('Backend error: ' + err.message + '\n\nFalling back to demo mode.');
+      runSimulated(cL, sL, pr);
+      return;
+    }
+  } else {
+    // ── DEMO MODE — use built-in simulated data ───────────────
+    runSimulated(cL, sL, pr);
+    return;
+  }
+
+  btn.disabled = false; btn.classList.remove('loading');
+  btn.innerHTML = `Generate <span id="btnCount">${selectedCount}</span> Variants`;
+  setView('results');
+});
+
+function runSimulated(cL, sL, pr) {
+  const key = `${catEl.value}-${stEl.value}`;
+  const all = DATA[key] || DATA[`${catEl.value}-dreamer`];
+  const v = [];
+  for (let i = 0; i < selectedCount; i++) v.push(all[i % all.length]);
+  setTimeout(() => {
+    render(v, cL, outEl.value, sL, pr, selectedCount);
+    btn.disabled = false; btn.classList.remove('loading');
+    btn.innerHTML = `Generate <span id="btnCount">${selectedCount}</span> Variants`;
+    setView('results');
+  }, 1800);
+}
+
+function setView(s) {
+  document.getElementById('idleState').style.display    = s==='idle'   ?'flex':'none';
+  document.getElementById('loadingState').style.display = s==='loading'?'flex':'none';
+  document.getElementById('resultsHeader').style.display= s==='results'?'flex':'none';
+  document.getElementById('filterRow').style.display    = s==='results'?'flex':'none';
+  document.getElementById('cardGrid').style.display     = s==='results'?'grid':'none';
+}
+
+function render(variants, cat, outcome, stage, price, count) {
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  document.getElementById('rTitle').textContent = `${count} Hook Variants — ${cat}`;
+  document.getElementById('rSub').textContent   = `${outcome}  ·  Stage: ${stage}  ·  ${price}`;
+  document.getElementById('rCount').innerHTML   = `${count}<span>variants</span>`;
+  variants.forEach((v, i) => {
+    const c = document.createElement('div');
+    c.className = 'vcard'; c.dataset.hook = v.hook; c.style.animationDelay = (i*50)+'ms';
+    c.innerHTML = `
+      <button class="copy-btn" onclick="doCopy(this)">Copy</button>
+      <div class="vcard-num">V${String(i+1).padStart(2,'0')}</div>
+      <div class="hook-pill" data-hook="${v.hook}"><span class="pill-dot"></span>${v.hook}</div>
+      <div class="vcard-headline">${v.hl}</div>
+      <div class="vcard-copy">${v.copy}</div>
+      <div class="vcard-meta">
+        <div class="meta-row"><span class="meta-k">Trigger</span><span class="meta-v">${v.trigger}</span></div>
+        <div class="meta-row"><span class="meta-k">Arc</span><span class="meta-v">${v.stage}</span></div>
+        <div class="meta-row"><span class="meta-k">Audience</span><span class="meta-v">${v.audience}</span></div>
+        ${v.visual ? `<div class="meta-row"><span class="meta-k">Visual</span><span class="meta-v">${v.visual}</span></div>` : ""}
+      </div>`;
+    grid.appendChild(c);
+  });
+  document.querySelectorAll('.filter-tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.filter-tab').forEach(x => x.classList.toggle('active', x===t));
+    const f = t.dataset.filter;
+    document.querySelectorAll('.vcard').forEach(c => { c.style.display = (f==='all'||c.dataset.hook===f)?'block':'none'; });
+  });
+}
+
+function doCopy(b) {
+  const c = b.closest('.vcard');
+  navigator.clipboard.writeText(`HEADLINE: ${c.querySelector('.vcard-headline').textContent}\n\nCOPY: ${c.querySelector('.vcard-copy').textContent}`).then(() => {
+    b.textContent='Copied!'; b.classList.add('done');
+    setTimeout(()=>{ b.textContent='Copy'; b.classList.remove('done'); }, 1800);
+  });
+}
+setView('idle');
+</script>
+</body>
+</html>
